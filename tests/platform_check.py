@@ -14,11 +14,14 @@ srv=http.server.ThreadingHTTPServer(('127.0.0.1',8766),functools.partial(http.se
 http.server.SimpleHTTPRequestHandler.log_message=lambda *a:None
 threading.Thread(target=srv.serve_forever,daemon=True).start()
 EV=[];errs=[]
-STUB="window.goatcounter={count:function(o){window.reportEv(o.path)}};"
+# The recorder writes each event into localStorage as it happens (every page shares one origin here), so an event sent while a page is being left
+# is kept: a call across the browser's remote binding at that moment is dropped by newer Playwright versions, which hid every leave-the-page quit.
+STUB="window.goatcounter={count:function(o){try{var a=JSON.parse(localStorage.getItem('__pcx_ev')||'[]');a.push(o.path);localStorage.setItem('__pcx_ev',JSON.stringify(a));}catch(e){}}};"
+def evs(pg): return pg.evaluate("JSON.parse(localStorage.getItem('__pcx_ev')||'[]')")
 with sync_playwright() as p:
     b=(p.chromium.launch(executable_path=EXE) if EXE else p.chromium.launch());ctx=b.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True)
     ctx.route('**/gc.zgo.at/**',lambda r:r.abort());ctx.route('**goatcounter.com/**',lambda r:r.abort())
-    ctx.expose_binding('reportEv',lambda src,path:EV.append(path));ctx.add_init_script(STUB)
+    ctx.add_init_script(STUB)
     pg=ctx.new_page();pg.on('pageerror',lambda e:errs.append(str(e)))
     B='http://localhost:8766'
     pg.goto(B+'/');pg.wait_for_timeout(300);pg.click('#h-set');pg.wait_for_timeout(200);pg.fill('#r-name','Max Tester');pg.fill('#r-org','Monitor Twp FD');pg.locator('#r-name').dispatch_event('change');pg.locator('#r-org').dispatch_event('change');pg.click('#set-close');pg.wait_for_timeout(150)
@@ -53,17 +56,21 @@ with sync_playwright() as p:
     pg.click('.scen[data-i="0"]');pg.wait_for_timeout(300)
     pg.goto(B+'/upwind/');pg.wait_for_timeout(300);pg.click('#h-drills');pg.wait_for_timeout(200);pg.click('[data-drill="placard"]');pg.wait_for_timeout(300);pg.click('[data-q="quit"]');pg.wait_for_timeout(150)
     pg.goto(B+'/purchase-point/');pg.wait_for_timeout(300);pg.click('#h-drills');pg.wait_for_timeout(200);pg.click('[data-drill="hazard"]');pg.wait_for_timeout(300);pg.click('[data-q="quit"]');pg.wait_for_timeout(150)
+    pg.goto(B+'/');pg.wait_for_timeout(300);pg.click('#tool-setup');pg.wait_for_timeout(700);tool_open=pg.url.endswith('/charge-the-line/?tool=setup') and pg.is_visible('#toolov') and pg.is_visible('#tool-body')   # 1.18.0: the Field tool shortcut opens Build my setup
+    pg.click('#tool-close');pg.wait_for_timeout(200)
     pg.goto(B+'/');pg.wait_for_timeout(300)
     pg.goto(B+'/bls-ready/');pg.wait_for_timeout(250);pg.evaluate("setTimeout(()=>{throw new Error('test failure in drill')},0);setTimeout(()=>{throw new Error('test failure in drill')},10)");pg.wait_for_timeout(300)
-    before=len(EV)
+    before=len(evs(pg))
     pg.goto(B+'/privacy.html');pg.wait_for_timeout(250);pg.click('#stats');optlabel=pg.inner_text('#stats')
     pg.goto(B+'/bls-ready/');pg.wait_for_timeout(250);pg.click('[data-run="tempo"]');pg.wait_for_timeout(600);pg.click('[data-r="quit"]')
     pg.goto(B+'/bleed-control/');pg.wait_for_timeout(250);pg.click('[data-sc="kitchen"]');pg.click('#brief-go');pg.click('#g-menu')
-    after_opt=EV[before:]
+    EV=evs(pg);after_opt=EV[before:]
     b.close()
+TOOL=tool_open and 'hub/tool-setup' in EV and 'ctl/tool/setup-open' in EV and not any(e.startswith('ctl/tool/') and e not in ('ctl/tool/setup-open',) for e in EV)
 res=dict({'page_errors':[e for e in errs if 'test failure' not in e],'events':EV[:before],'events_after_opt_out':after_opt,'opt_out_label':optlabel,
   'names_leaked':[e for e in EV if any(w in e for w in ['max','tester','monitor'])]})
-ok=(not res['page_errors'] and not res['names_leaked'] and not res['events_after_opt_out']
+res['field_tool_shortcut']=TOOL
+ok=(TOOL and not res['page_errors'] and not res['names_leaked'] and not res['events_after_opt_out']
     and all(any(e.startswith(m+'/start/') for e in res['events']) and any(e.startswith(m+'/quit/') for e in res['events']) for m in ['bls','bc','pc','ctl','uw','pp'])
     and any(e.startswith('bls/finish/') for e in res['events']) and sum(e.startswith('error/') for e in res['events'])==1)
 print(json.dumps(res,indent=1));print('PASS' if ok else 'FAIL');sys.exit(0 if ok else 1)
