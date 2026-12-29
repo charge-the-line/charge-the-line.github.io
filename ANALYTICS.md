@@ -23,6 +23,7 @@ Dashboard: **https://preconnect.goatcounter.com** (sign in with the account you 
 | `ctl/tool/setup-open` · `ctl/tool/setup-see/hyd` (or `tank`, `draft`) · `ctl/tool/setup-saved` · `ctl/tool/rig-new` | Charge the Line's field tool, Build my setup: it was opened, the expected readings were shown for that kind of water supply, a setup was saved on the phone, a rig was added to My rigs (since 2.26.0). Never the setup, a reading, a rig's name or its number |
 | `hub/training-record-csv` · `hub/backup` · `hub/restore` · `hub/feedback-sent` | Home-page actions |
 | `hub/daily-drill` | Someone tapped the day's 60-second drill on the home page |
+| `hub/tool-setup` | Someone tapped the Field tool shortcut on the home page (Build my setup, in Charge the Line). Nothing about the setup |
 | `hub/install-tap` | Someone tapped Install on the home page's install card (Chrome and Android; iPhone has no such button) |
 | `hub/drill-night-start` · `hub/drill-night-end` · `hub/drill-night-csv` | A Drill Night session was started, ended, or exported (counts only; never who was there) |
 | `error/<module>/<message>` | A bug someone hit. **Check these weekly** |

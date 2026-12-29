@@ -3,6 +3,10 @@
 Plain-language history of the home page (the hub at https://preconnect.org/). Each module has its own CHANGELOG.md.
 Newest first. "Core" is `preconnect-core.js`, the file every module shares.
 
+## 1.18.0 — December 29, 2026 — a shortcut to Build my setup
+- A **Field tool** card on the home page, between Today and the modules: **Build my setup** opens Charge the Line's field tool in one tap (build the hose setup in front of you and see what the gauges should read). It was easy to miss inside the module.
+- Statistics count only that the shortcut was tapped (`hub/tool-setup`).
+
 ## 1.17.0 — October 20, 2026 — the backup three ways, the six-module card
 - Back up to a file now has two companions under Settings, More: Share the backup (the phone's share sheet, with the backup as a file; shown only where the phone can share a file) and Copy backup as text (the clipboard). A copied backup comes back through Restore from pasted text. For testers whose phones would not download the file.
 - The link preview picture lists all six modules, Purchase Point included, and every page description names vehicle extrication.

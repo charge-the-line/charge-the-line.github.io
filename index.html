@@ -88,6 +88,8 @@ input,textarea{font-family:inherit;font-size:16px;padding:10px;border-radius:6px
 
 <div class="sec" id="today-h">Today</div>
 <div id="today"></div>
+<div class="sec">Field tool</div>
+<a class="card mod m-ctl" id="tool-setup" href="charge-the-line/?tool=setup"><div class="flex"><div style="min-width:0"><b class="t">Build my setup</b><div class="l">Build the hose setup in front of you and see what your gauges should read. Opens in Charge the Line. Not scored.</div></div><div class="sp"></div><span class="chip">Open</span></div></a>
 <div class="sec">Modules</div>
 <div id="mods"></div>
 <div class="sec">Drill Night</div>
@@ -117,7 +119,7 @@ input,textarea{font-family:inherit;font-size:16px;padding:10px;border-radius:6px
 <p class="legal">STOP THE BLEED® is a registered trademark of the U.S. Department of Defense. American Heart Association, BLS Provider, and Heartsaver are trademarks of the American Heart Association. The Emergency Response Guidebook is published by the U.S. Department of Transportation (PHMSA), and NFPA 470 is a standard of the National Fire Protection Association. Preconnect and its modules are independent and not affiliated with or endorsed by any of these organizations. <span id="ver"></span></p>
 <script>
 const pca=(f,...a)=>{try{const P=typeof window!=='undefined'&&window.PCA;if(P&&P[f])return P[f](...a);}catch(e){}};
-const APP_VERSION='1.17.0';
+const APP_VERSION='1.18.0';
 const $=id=>document.getElementById(id);const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 const HUBKEY='preconnect';
 
@@ -232,6 +234,7 @@ function drillOpen(){const d=pcDrill();if(!d){drillSetup();return;}endSure=false
   $('d-csv').onclick=()=>{pca('ev','hub/drill-night-csv');download(`drill-night-${d.start.slice(0,10)}.csv`,toCSV(csvRows(T)),'text/csv');$('d-msg').textContent='Downloaded tonight\'s record.';};
   $('d-end').onclick=()=>{if(!endSure){endSure=true;$('d-end').textContent='Tap again to end';return;}const n=T.length;pcDrillEnd();pca('ev','hub/drill-night-end');$('drillov').classList.add('hidden');render();pcDrillBar();$('b-msg').textContent=`Drill Night ended: ${n} run${n===1?'':'s'}. The roster is kept for next time, and the runs stay in the training record.`;};}
 function saveProfile(){const h=get(HUBKEY)||{};h.name=$('r-name').value.trim();h.org=$('r-org').value.trim();put(HUBKEY,h);}
+{const ts=$('tool-setup');if(ts)ts.onclick=()=>pca('ev','hub/tool-setup');}   /* 1.18.0: the shortcut to Charge the Line's field tool; the event carries nothing else */
 $('today').onclick=e=>{const a=e.target&&e.target.closest&&e.target.closest('[data-daily]');if(a)pca('ev','hub/daily-drill');};
 $('r-name').onchange=saveProfile;$('r-org').onchange=saveProfile;
 $('r-csv').onclick=()=>{saveProfile();const P=profile();pca('ev','hub/training-record-csv');download(`preconnect-training-record${P.name?'-'+P.name.replace(/[^a-z0-9]+/gi,'-').toLowerCase():''}.csv`,toCSV(csvRows()),'text/csv');};
